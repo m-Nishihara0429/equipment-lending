@@ -1,11 +1,13 @@
 package io.github.mnishihara0429.equipmentlending.config;
 
+import io.github.mnishihara0429.equipmentlending.security.PasswordChangeRequiredFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 /**
  * Spring Security の設定（ログイン・ログアウト・URLごとの権限）。
@@ -36,7 +38,10 @@ public class SecurityConfig {
             .logout(logout -> logout
                 .logoutUrl("/logout")
                 .logoutSuccessUrl("/login?logout")
-                .permitAll());
+                .permitAll())
+            // パスワード変更が必要なユーザーは、変更画面以外へ進めない（BR-21）。
+            // 権限チェック（AuthorizationFilter）の後に置く
+            .addFilterAfter(new PasswordChangeRequiredFilter(), AuthorizationFilter.class);
         // CSRF 対策（NF-05）は Spring Security の既定で有効。
         // ログイン時のセッションID再発行（NF-09）も既定で行われる。
         return http.build();

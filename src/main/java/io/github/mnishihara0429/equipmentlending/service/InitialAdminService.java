@@ -4,6 +4,7 @@ import io.github.mnishihara0429.equipmentlending.config.InitialAdminProperties;
 import io.github.mnishihara0429.equipmentlending.config.InitialAdminProperties.Admin;
 import io.github.mnishihara0429.equipmentlending.domain.ChangeAction;
 import io.github.mnishihara0429.equipmentlending.domain.ChangeTargetType;
+import io.github.mnishihara0429.equipmentlending.domain.PasswordPolicy;
 import io.github.mnishihara0429.equipmentlending.domain.Role;
 import io.github.mnishihara0429.equipmentlending.domain.User;
 import io.github.mnishihara0429.equipmentlending.mapper.ChangeHistoryMapper;
@@ -25,9 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 public class InitialAdminService {
 
     private static final Logger log = LoggerFactory.getLogger(InitialAdminService.class);
-
-    /** パスワードの最小文字数（NF-08） */
-    static final int MIN_PASSWORD_LENGTH = 8;
 
     private final UserMapper userMapper;
     private final ChangeHistoryMapper changeHistoryMapper;
@@ -104,11 +102,8 @@ public class InitialAdminService {
             if (isBlank(admin.password())) {
                 errors.add(prefix + "PASSWORD が設定されていません");
             } else {
-                if (admin.password().length() < MIN_PASSWORD_LENGTH) {
-                    errors.add(prefix + "PASSWORD は" + MIN_PASSWORD_LENGTH + "文字以上にしてください（NF-08）");
-                }
-                if (admin.password().equalsIgnoreCase(admin.email())) {
-                    errors.add(prefix + "PASSWORD にメールアドレスと同じ値は使えません（NF-08）");
+                for (String violation : PasswordPolicy.violations(admin.password(), admin.email())) {
+                    errors.add(prefix + "PASSWORD：" + violation + "（NF-08）");
                 }
             }
         }
