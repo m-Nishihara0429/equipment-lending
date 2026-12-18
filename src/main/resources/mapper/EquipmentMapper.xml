@@ -38,4 +38,34 @@
         VALUES (#{assetNumber}, #{name}, #{categoryId}, #{status}, #{note})
     </insert>
 
+    <select id="findById" resultType="io.github.mnishihara0429.equipmentlending.domain.Equipment">
+        SELECT <include refid="columns"/>
+          FROM equipment e
+          JOIN categories c ON c.id = e.category_id
+         WHERE e.id = #{id}
+    </select>
+
+    <!-- FOR UPDATE OF e：備品の行だけをロックする（カテゴリの行はロックしない） -->
+    <select id="findByIdForUpdate" resultType="io.github.mnishihara0429.equipmentlending.domain.Equipment">
+        SELECT <include refid="columns"/>
+          FROM equipment e
+          JOIN categories c ON c.id = e.category_id
+         WHERE e.id = #{id}
+           FOR UPDATE OF e
+    </select>
+
+    <!-- 楽観ロック：画面を開いたときの version と一致するときだけ更新する（NF-32、U-P5） -->
+    <update id="update">
+        UPDATE equipment
+           SET asset_number = #{assetNumber},
+               name         = #{name},
+               category_id  = #{categoryId},
+               status       = #{status},
+               note         = #{note},
+               updated_at   = now(),
+               version      = version + 1
+         WHERE id = #{id}
+           AND version = #{version}
+    </update>
+
 </mapper>

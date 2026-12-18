@@ -3,17 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>備品登録 | 備品貸出管理</title>
+    <title th:text="${edit != null} ? '備品編集 | 備品貸出管理' : '備品登録 | 備品貸出管理'">備品登録 | 備品貸出管理</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <header th:replace="~{fragments/header :: header}"></header>
 
-<!-- SC-27 備品登録・編集（F-26）。今は登録のみ。編集は 4-2 で追加する -->
+<!--
+  SC-27 備品登録・編集（F-26）。登録と編集で同じ画面を使う。
+  編集のときはコントローラーが edit（EquipmentEditView）を渡す。登録のときは edit がない。
+-->
 <main class="container narrow-wide">
-    <h1>備品登録</h1>
+    <h1 th:text="${edit != null} ? '備品編集' : '備品登録'">備品登録</h1>
+    <p th:replace="~{fragments/header :: flash}"></p>
 
-    <form th:action="@{/admin/equipment}" th:object="${form}" method="post" class="form" novalidate>
+    <th:block th:if="${edit != null}">
+        <!-- BR-22：変更する前に気づけるよう、編集画面を開いた時点で案内する -->
+        <p class="message warning notice" th:if="${edit.lent}">
+            この備品は貸出中のため、状態を「修理中」「廃棄」には変更できません。
+        </p>
+        <p class="message warning notice" th:if="${edit.pendingRequestCount > 0}"
+           th:text="|この備品には申請中・承認済の申請が ${edit.pendingRequestCount} 件あります。「修理中」「廃棄」に変更する場合は、申請者に連絡してください。|">
+            この備品には申請中・承認済の申請が 1 件あります。
+        </p>
+    </th:block>
+
+    <form th:action="${edit != null} ? @{/admin/equipment/{id}(id=${edit.equipment.id})} : @{/admin/equipment}"
+          th:object="${form}" method="post" class="form" novalidate>
+        <!-- 楽観ロック用の version（NF-32、U-P5）。編集のときだけ送る -->
+        <input type="hidden" th:if="${edit != null}" th:field="*{version}">
+
         <label for="assetNumber">資産番号</label>
         <input type="text" id="assetNumber" th:field="*{assetNumber}" maxlength="20" placeholder="例：PC-0001"
                th:classappend="${#fields.hasErrors('assetNumber')} ? 'is-invalid'">
@@ -37,6 +56,7 @@
         <select id="status" th:field="*{status}" th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
             <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">状態</option>
         </select>
+        <p class="hint" th:if="${edit == null}">廃棄済みの備品は登録できません（BR-24）。</p>
         <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">エラー</p>
 
         <label for="note">備考</label>
@@ -46,9 +66,41 @@
 
         <div class="form-actions">
             <a th:href="@{/admin/equipment}">一覧に戻る</a>
-            <button type="submit" class="button primary">登録する</button>
+            <button type="submit" class="button primary" th:text="${edit != null} ? '更新する' : '登録する'">登録する</button>
         </div>
     </form>
+
+    <!-- 変更履歴（BR-18、NF-62、D-4）。新しい順 -->
+    <section class="history" th:if="${edit != null}">
+        <h2>変更履歴</h2>
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>日時</th>
+                    <th>操作者</th>
+                    <th>操作</th>
+                    <th>項目</th>
+                    <th>変更前</th>
+                    <th>変更後</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="h : ${edit.histories}">
+                    <td th:text="${#temporals.format(h.operatedAt, 'yyyy/MM/dd HH:mm')}">2026/12/18 10:00</td>
+                    <td th:text="${h.operatorName}">管理者</td>
+                    <td th:text="${h.action}">変更</td>
+                    <td th:text="${h.field}">状態</td>
+                    <td class="wrap" th:text="${h.oldValue}">利用可能</td>
+                    <td class="wrap" th:text="${h.newValue}">修理中</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(edit.histories)}">
+                    <td colspan="6" class="empty">変更履歴はありません</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </main>
 </body>
 </html>

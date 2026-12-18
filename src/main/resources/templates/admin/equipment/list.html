@@ -55,7 +55,7 @@
             <tbody>
             <!-- th:text は < や > などを自動でエスケープするので、XSS を防げる（NF-05） -->
             <tr th:each="e : ${equipmentList}">
-                <td th:text="${e.assetNumber}">PC-0001</td>
+                <td><a th:href="@{/admin/equipment/{id}/edit(id=${e.id})}" th:text="${e.assetNumber}">PC-0001</a></td>
                 <td th:text="${e.name}">名称</td>
                 <td th:text="${e.categoryName}">カテゴリ</td>
                 <td><span class="status" th:classappend="${'status-' + e.status}" th:text="${e.status.label}">状態</span></td>

@@ -42,6 +42,13 @@ h1 { font-size: 1.5rem; margin: 0 0 16px; }
 .message { padding: 10px 14px; border-radius: 4px; }
 .message.error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
 .message.info { background: #e1effe; color: #1e429f; border: 1px solid #a4cafe; }
+.message.warning { background: #fdf6b2; color: #723b13; border: 1px solid #faca15; }
+.flash, .notice { margin: 0 0 12px; }
+
+/* ---- 変更履歴 ---- */
+.history { margin-top: 32px; }
+.history h2 { font-size: 1.1rem; }
+.table td.wrap { white-space: normal; word-break: break-all; min-width: 8em; }
 
 .container.narrow-wide { max-width: 640px; }
 .page-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

@@ -1,7 +1,9 @@
 package io.github.mnishihara0429.equipmentlending.mapper;
 
 import io.github.mnishihara0429.equipmentlending.domain.ChangeAction;
+import io.github.mnishihara0429.equipmentlending.domain.ChangeHistory;
 import io.github.mnishihara0429.equipmentlending.domain.ChangeTargetType;
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -24,4 +26,11 @@ public interface ChangeHistoryMapper {
                 @Param("oldValue") String oldValue,
                 @Param("newValue") String newValue,
                 @Param("operatorId") Long operatorId);
+
+    /**
+     * 指定したデータの変更履歴を、新しい順に取得する（NF-62）。
+     * 1回の操作で複数の項目を変えた場合、その中は記録した順に並ぶ。
+     */
+    List<ChangeHistory> findByTarget(@Param("targetType") ChangeTargetType targetType,
+                                     @Param("targetId") long targetId);
 }

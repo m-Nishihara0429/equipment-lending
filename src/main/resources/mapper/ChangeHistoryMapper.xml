@@ -7,4 +7,15 @@
         VALUES (#{targetType}, #{targetId}, #{action}, #{fieldName}, #{oldValue}, #{newValue}, #{operatorId})
     </insert>
 
+    <!-- 操作者が削除されることはない（BR-19）が、システム操作（operator_id が NULL）も出すため LEFT JOIN -->
+    <select id="findByTarget" resultType="io.github.mnishihara0429.equipmentlending.domain.ChangeHistory">
+        SELECT h.id, h.action, h.field_name, h.old_value, h.new_value, h.operated_at,
+               u.name AS operator_name
+          FROM change_histories h
+          LEFT JOIN users u ON u.id = h.operator_id
+         WHERE h.target_type = #{targetType}
+           AND h.target_id = #{targetId}
+         ORDER BY h.operated_at DESC, h.id
+    </select>
+
 </mapper>

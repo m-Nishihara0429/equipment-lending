@@ -1,5 +1,6 @@
 package io.github.mnishihara0429.equipmentlending.controller;
 
+import io.github.mnishihara0429.equipmentlending.domain.Equipment;
 import io.github.mnishihara0429.equipmentlending.domain.EquipmentStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -33,6 +34,24 @@ public class EquipmentForm {
 
     @Size(max = 500, message = "備考は500文字以内で入力してください")
     private String note;
+
+    /** 編集画面を開いたときの version（隠し項目。楽観ロック用。U-P5、NF-32）。登録では使わない */
+    private Integer version;
+
+    /** 編集画面の初期値として、DB の備品の内容をフォームに写す */
+    public static EquipmentForm from(Equipment equipment) {
+        EquipmentForm form = new EquipmentForm();
+        form.setAssetNumber(equipment.getAssetNumber());
+        form.setName(equipment.getName());
+        form.setCategoryId(equipment.getCategoryId());
+        form.setStatus(equipment.getStatus());
+        form.setNote(equipment.getNote());
+        form.setVersion(equipment.getVersion());
+        return form;
+    }
+
+    public Integer getVersion() { return version; }
+    public void setVersion(Integer version) { this.version = version; }
 
     public String getAssetNumber() { return assetNumber; }
     public void setAssetNumber(String assetNumber) { this.assetNumber = assetNumber; }

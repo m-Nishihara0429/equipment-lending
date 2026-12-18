@@ -17,7 +17,14 @@
     </nav>
 </header>
 
-<!-- 処理完了などのメッセージ。リダイレクト前に addFlashAttribute("message", ...) で渡された値を1回だけ表示する -->
-<p class="message info flash" th:fragment="flash" th:if="${message}" th:text="${message}">メッセージ</p>
+<!--
+  リダイレクト前に addFlashAttribute で渡されたメッセージを1回だけ表示する（I-10）。
+  message：処理完了（青）、warningMessage：注意・お願い（黄）、errorMessage：処理できなかった（赤）
+-->
+<th:block th:fragment="flash">
+    <p class="message info flash" th:if="${message}" th:text="${message}">メッセージ</p>
+    <p class="message warning flash" th:if="${warningMessage}" th:text="${warningMessage}">注意</p>
+    <p class="message error flash" th:if="${errorMessage}" th:text="${errorMessage}">エラー</p>
+</th:block>
 </body>
 </html>

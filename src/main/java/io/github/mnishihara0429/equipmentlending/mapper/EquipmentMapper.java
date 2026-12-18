@@ -26,4 +26,20 @@ public interface EquipmentMapper {
 
     /** 備品を登録する。採番された id は equipment.id に設定される */
     void insert(Equipment equipment);
+
+    /** id で備品を探す。見つからなければ null */
+    Equipment findById(@Param("id") long id);
+
+    /**
+     * id で備品を探し、その行をロックする（SELECT ... FOR UPDATE）。
+     * トランザクションが終わるまで、他の処理は同じ備品の行を変更・ロックできず待たされる。
+     */
+    Equipment findByIdForUpdate(@Param("id") long id);
+
+    /**
+     * 備品を更新する（楽観ロック。NF-32）。version が一致したときだけ更新し、version を1増やす。
+     *
+     * @return 更新した行数。0 なら他の人が先に更新していた
+     */
+    int update(Equipment equipment);
 }

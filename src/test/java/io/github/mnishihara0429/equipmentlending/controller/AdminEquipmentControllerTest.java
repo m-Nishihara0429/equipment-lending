@@ -3,6 +3,7 @@ package io.github.mnishihara0429.equipmentlending.controller;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -23,8 +24,14 @@ import io.github.mnishihara0429.equipmentlending.domain.Role;
 import io.github.mnishihara0429.equipmentlending.domain.User;
 import io.github.mnishihara0429.equipmentlending.security.LoginUser;
 import io.github.mnishihara0429.equipmentlending.service.BusinessRuleException;
+import io.github.mnishihara0429.equipmentlending.service.ChangeHistoryView;
+import io.github.mnishihara0429.equipmentlending.service.ConcurrentUpdateException;
+import io.github.mnishihara0429.equipmentlending.service.EquipmentEditView;
 import io.github.mnishihara0429.equipmentlending.service.EquipmentService;
+import io.github.mnishihara0429.equipmentlending.service.EquipmentUpdateResult;
+import io.github.mnishihara0429.equipmentlending.service.NotFoundException;
 import jakarta.servlet.RequestDispatcher;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -190,6 +197,150 @@ class AdminEquipmentControllerTest {
                 .andExpect(content().string(containsString("リクエストの内容が正しくない")))
                 .andExpect(content().string(containsString("エラーコード：400")))
                 .andExpect(content().string(not(containsString("secret-detail"))));
+    }
+
+    // ---- 編集（U-34・U-35） ----
+
+    private static EquipmentEditView editView(boolean lent, int pendingCount) {
+        Equipment e = new Equipment();
+        e.setId(50L);
+        e.setAssetNumber("PC-0050");
+        e.setName("編集する備品");
+        e.setCategoryId(1L);
+        e.setCategoryName("ノートPC");
+        e.setStatus(EquipmentStatus.AVAILABLE);
+        e.setVersion(7);
+        List<ChangeHistoryView> histories = List.of(
+                new ChangeHistoryView(LocalDateTime.of(2026, 12, 18, 10, 30), "情シス 管理者1", "変更", "状態", "利用可能", "修理中"),
+                new ChangeHistoryView(LocalDateTime.of(2026, 12, 17, 9, 0), "システム", "登録", null, null, null));
+        return new EquipmentEditView(e, lent, pendingCount, histories);
+    }
+
+    @Test
+    @DisplayName("編集画面に現在の値・version・変更履歴が表示され、状態は廃棄も選べる（U-34、NF-62、BR-22）")
+    void editForm() throws Exception {
+        given(equipmentService.getEditView(50L)).willReturn(editView(false, 0));
+
+        mockMvc.perform(get("/admin/equipment/50/edit").with(user(loginUser(Role.ADMIN))))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("備品編集")))
+                .andExpect(content().string(containsString("value=\"PC-0050\"")))
+                .andExpect(content().string(containsString("name=\"version\" value=\"7\"")))
+                .andExpect(content().string(containsString("action=\"/admin/equipment/50\"")))
+                .andExpect(content().string(containsString("value=\"DISPOSED\"")))
+                .andExpect(content().string(containsString("2026/12/18 10:30")))
+                .andExpect(content().string(containsString("情シス 管理者1")))
+                .andExpect(content().string(not(containsString("申請者に連絡"))))
+                .andExpect(content().string(not(containsString("貸出中のため"))));
+    }
+
+    @Test
+    @DisplayName("申請中・承認済の申請や貸出中があれば、編集画面を開いた時点で案内する（BR-22）")
+    void editFormNotices() throws Exception {
+        given(equipmentService.getEditView(50L)).willReturn(editView(true, 2));
+
+        mockMvc.perform(get("/admin/equipment/50/edit").with(user(loginUser(Role.ADMIN))))
+                .andExpect(content().string(containsString("申請中・承認済の申請が 2 件あります")))
+                .andExpect(content().string(containsString("貸出中のため")));
+    }
+
+    @Test
+    @DisplayName("存在しない備品の編集画面は 404")
+    void editFormNotFound() throws Exception {
+        given(equipmentService.getEditView(999L)).willThrow(new NotFoundException("なし"));
+
+        mockMvc.perform(get("/admin/equipment/999/edit").with(user(loginUser(Role.ADMIN))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("社員は編集画面を開けず、更新もできない（NF-03）")
+    void editForbiddenForEmployee() throws Exception {
+        mockMvc.perform(get("/admin/equipment/50/edit").with(user(loginUser(Role.EMPLOYEE))))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(post("/admin/equipment/50").with(user(loginUser(Role.EMPLOYEE))).with(csrf()))
+                .andExpect(status().isForbidden());
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder updateRequest() {
+        return post("/admin/equipment/50").with(user(loginUser(Role.ADMIN))).with(csrf())
+                .param("version", "7")
+                .param("assetNumber", "PC-0050")
+                .param("name", "名前を変更")
+                .param("categoryId", "1")
+                .param("status", "IN_REPAIR")
+                .param("note", "");
+    }
+
+    @Test
+    @DisplayName("更新に成功すると、編集画面へリダイレクトして完了メッセージを渡す（U-35）")
+    void updateSuccess() throws Exception {
+        given(equipmentService.update(50L, 7, "PC-0050", "名前を変更", 1L, EquipmentStatus.IN_REPAIR, "", 1L))
+                .willReturn(new EquipmentUpdateResult(true, true, 0));
+
+        mockMvc.perform(updateRequest())
+                .andExpect(redirectedUrl("/admin/equipment/50/edit"))
+                .andExpect(flash().attribute("message", "備品を更新しました"))
+                .andExpect(flash().attributeCount(1));
+    }
+
+    @Test
+    @DisplayName("申請中・承認済の申請がある備品を修理中にしたら、保存後に件数と連絡のお願いを表示する（BR-22）")
+    void updateNeedsContact() throws Exception {
+        given(equipmentService.update(anyLong(), anyInt(), anyString(), anyString(), anyLong(), any(), any(), anyLong()))
+                .willReturn(new EquipmentUpdateResult(true, true, 3));
+
+        mockMvc.perform(updateRequest())
+                .andExpect(flash().attribute("warningMessage", containsString("申請中・承認済の申請が 3 件あります")));
+    }
+
+    @Test
+    @DisplayName("変更がなければ、その旨を表示する")
+    void updateNoChange() throws Exception {
+        given(equipmentService.update(anyLong(), anyInt(), anyString(), anyString(), anyLong(), any(), any(), anyLong()))
+                .willReturn(new EquipmentUpdateResult(false, false, 0));
+
+        mockMvc.perform(updateRequest())
+                .andExpect(flash().attribute("message", "変更された項目はありませんでした"));
+    }
+
+    @Test
+    @DisplayName("他の管理者が先に更新していたら、編集画面に戻してエラーメッセージを表示する（NF-32）")
+    void updateConflict() throws Exception {
+        given(equipmentService.update(anyLong(), anyInt(), anyString(), anyString(), anyLong(), any(), any(), anyLong()))
+                .willThrow(new ConcurrentUpdateException());
+
+        mockMvc.perform(updateRequest())
+                .andExpect(redirectedUrl("/admin/equipment/50/edit"))
+                .andExpect(flash().attribute("errorMessage", containsString("他の管理者がこのデータを先に更新しました")));
+    }
+
+    @Test
+    @DisplayName("業務ルール違反（貸出中の状態変更など）は、項目の下に表示し、変更履歴も表示したまま（BR-22）")
+    void updateBusinessRuleError() throws Exception {
+        given(equipmentService.update(anyLong(), anyInt(), anyString(), anyString(), anyLong(), any(), any(), anyLong()))
+                .willThrow(new BusinessRuleException("status", "貸出中のため「修理中」「廃棄」にはできません"));
+        given(equipmentService.getEditView(50L)).willReturn(editView(true, 0));
+
+        mockMvc.perform(updateRequest())
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("貸出中のため「修理中」「廃棄」にはできません")))
+                .andExpect(content().string(containsString("情シス 管理者1")))
+                // 入力した値は残す（DB の値に戻さない）
+                .andExpect(content().string(containsString("value=\"名前を変更\"")));
+    }
+
+    @Test
+    @DisplayName("version が送られてこない更新は不正なリクエスト（400）")
+    void updateWithoutVersion() throws Exception {
+        mockMvc.perform(post("/admin/equipment/50").with(user(loginUser(Role.ADMIN))).with(csrf())
+                        .param("assetNumber", "PC-0050")
+                        .param("name", "名前")
+                        .param("categoryId", "1")
+                        .param("status", "AVAILABLE"))
+                .andExpect(status().isBadRequest());
+
+        verify(equipmentService, never()).update(anyLong(), anyInt(), any(), any(), anyLong(), any(), any(), anyLong());
     }
 
     @Test
