@@ -2,6 +2,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="io.github.mnishihara0429.equipmentlending.mapper.UserMapper">
 
+    <select id="findByEmail" resultType="io.github.mnishihara0429.equipmentlending.domain.User">
+        SELECT id, email, name, password_hash, role, enabled, password_change_required,
+               failed_login_count, locked_until, created_at, updated_at, version
+          FROM users
+         WHERE email = #{email}
+    </select>
+
     <select id="countByRole" resultType="long">
         SELECT count(*)
           FROM users

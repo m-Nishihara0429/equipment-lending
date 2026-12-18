@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<!-- 全画面共通のヘッダー。各画面で th:replace="~{fragments/header :: header}" として読み込む -->
+<header class="site-header" th:fragment="header">
+    <a class="site-title" th:href="@{/}">備品貸出管理</a>
+    <nav class="site-nav" sec:authorize="isAuthenticated()">
+        <a th:href="@{/equipment}">備品一覧</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">管理者メニュー</a>
+        <span class="user-name" sec:authentication="principal.name">氏名</span>
+        <!-- ログアウトは POST で送る（U-P1）。th:action を使うと CSRF トークンが自動で入る（NF-05） -->
+        <form th:action="@{/logout}" method="post" class="inline-form">
+            <button type="submit" class="button-link">ログアウト</button>
+        </form>
+    </nav>
+</header>
+</body>
+</html>

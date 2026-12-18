@@ -11,6 +11,9 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface UserMapper {
 
+    /** メールアドレス（小文字）でユーザーを探す。見つからなければ null */
+    User findByEmail(@Param("email") String email);
+
     /** 指定した権限のユーザー数（無効のユーザーも含む） */
     long countByRole(@Param("role") Role role);
 

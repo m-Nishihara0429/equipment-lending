@@ -1,0 +1,58 @@
+/* 備品貸出管理 共通スタイル（NF-21：PC とスマートフォンの両方で使えるように） */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    color: #1f2933;
+    background: #f5f7fa;
+    line-height: 1.6;
+}
+
+a { color: #1d4ed8; }
+
+/* ---- ヘッダー ---- */
+.site-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #1e3a5f;
+    color: #fff;
+}
+.site-title { color: #fff; font-weight: bold; text-decoration: none; }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.site-nav a { color: #fff; }
+.user-name { opacity: 0.85; }
+.inline-form { display: inline; margin: 0; }
+.button-link {
+    background: none; border: 1px solid #fff; border-radius: 4px;
+    color: #fff; padding: 2px 10px; cursor: pointer; font: inherit;
+}
+
+/* ---- 本文 ---- */
+.container { max-width: 1080px; margin: 24px auto; padding: 0 16px; }
+.container.narrow { max-width: 420px; }
+h1 { font-size: 1.5rem; margin: 0 0 16px; }
+
+/* ---- メッセージ ---- */
+.message { padding: 10px 14px; border-radius: 4px; }
+.message.error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
+.message.info { background: #e1effe; color: #1e429f; border: 1px solid #a4cafe; }
+
+/* ---- フォーム ---- */
+.form { display: flex; flex-direction: column; gap: 6px; }
+.form label { font-weight: bold; margin-top: 8px; }
+.form input {
+    padding: 10px; font-size: 1rem;
+    border: 1px solid #cbd2d9; border-radius: 4px; background: #fff;
+}
+.button {
+    margin-top: 16px; padding: 10px 16px; font-size: 1rem;
+    border: none; border-radius: 4px; cursor: pointer;
+}
+.button.primary { background: #1d4ed8; color: #fff; }
+.button.primary:hover { background: #1e40af; }
