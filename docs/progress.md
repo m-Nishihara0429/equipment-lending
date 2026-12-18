@@ -21,8 +21,8 @@
 3. 🔄 Git / GitHub
    - ✅ `git init`、.gitignore・.gitattributes を作成、最初のコミット
    - ✅ GitHub に公開リポジトリ https://github.com/m-Nishihara0429/equipment-lending を作成
-   - ⬜ 最初の push（ユーザーが VS Code のターミナルで `git push -u origin main` を実行。Claude のシェルからはログイン画面を出せないため） ← 今ここ
-   - ⬜ Dependabot を有効化（R-S8）
+   - ✅ 最初の push（ユーザーが VS Code のターミナルで実行。Claude のシェルからは GitHub のログイン画面を出せないため、初回の認証はユーザーが行う）
+   - ⬜ Dependabot を有効化（R-S8）：GitHub の Settings → Advanced Security（または Code security）→ Dependabot alerts を Enable ← 今ここ（Spring Boot プロジェクト作成後でも可）
    - コミットの名前・メールはリポジトリ単位の設定（`git config --local`）。メールは GitHub の noreply アドレス（公開リポジトリで本物のアドレスを出さないため）。**別のPCで clone したときも同じ設定をする**
 4. ⬜ Spring Boot プロジェクトを作成し、データベースにつながることを確認
 5. ⬜ README に別PCでの環境構築手順を書く（NF-51）
@@ -56,17 +56,22 @@ Windows サービスとして登録していない（管理者権限がないた
 
 ## 別のPCで作業を再開するには
 
-### 今の段階（Git 導入前）
+### 初めてのPCで
 
-1. このフォルダ `equipment-lending` を丸ごと USB メモリやクラウドストレージ（OneDrive など）でコピーする
-2. 新しいPCで VS Code を開き、**`equipment-lending` フォルダを開いてから** Claude Code を起動する
+1. `git clone https://github.com/m-Nishihara0429/equipment-lending.git`
+2. clone したフォルダで、コミットの名前とメールを設定する（noreply アドレスを使う）
+   ```
+   git config --local user.name "m-Nishihara0429"
+   git config --local user.email "297765854+m-Nishihara0429@users.noreply.github.com"
+   ```
+3. VS Code で **`equipment-lending` フォルダを開いてから** Claude Code を起動し、「progress.md を読んで続きから」と伝える
    - フォルダ直下の `CLAUDE.md` が自動で読み込まれ、ルールと決定事項が引き継がれる
-3. Claude に「progress.md を読んで続きから」と伝える
+4. JDK 25・PostgreSQL 16 などの用意は、下の「各PCに必要なソフト」と README の手順（作成予定）に従う
 
-### Git / GitHub 導入後
+### 毎回の作業
 
-1. 新しいPCで `git clone` する（手順は環境構築の後に README に書く）
-2. 作業を始める前に `git pull`、終わったら `git commit` と `git push`
+- 始める前に `git pull`、終わったら `git commit` と `git push`
+- 2台のPCで同時に同じファイルを変更しないよう、作業を終えたら必ず push する
 
 ### 各PCに必要なソフト
 
