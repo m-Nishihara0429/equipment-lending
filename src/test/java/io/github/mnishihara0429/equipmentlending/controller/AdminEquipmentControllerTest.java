@@ -102,7 +102,10 @@ class AdminEquipmentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("備品登録")))
                 .andExpect(content().string(containsString("value=\"IN_REPAIR\"")))
-                .andExpect(content().string(not(containsString("value=\"DISPOSED\""))));
+                .andExpect(content().string(not(containsString("value=\"DISPOSED\""))))
+                // 利用者向けの文に要件の番号を出さない
+                .andExpect(content().string(containsString("廃棄済みの備品は登録できません。")))
+                .andExpect(content().string(not(containsString("（BR-24）"))));
     }
 
     @Test
@@ -231,7 +234,8 @@ class AdminEquipmentControllerTest {
                 .andExpect(content().string(containsString("2026/12/18 10:30")))
                 .andExpect(content().string(containsString("情シス 管理者1")))
                 .andExpect(content().string(not(containsString("申請者に連絡"))))
-                .andExpect(content().string(not(containsString("貸出中のため"))));
+                .andExpect(content().string(not(containsString("貸出中のため"))))
+                .andExpect(content().string(not(containsString("disabled"))));
     }
 
     @Test
@@ -241,7 +245,45 @@ class AdminEquipmentControllerTest {
 
         mockMvc.perform(get("/admin/equipment/50/edit").with(user(loginUser(Role.ADMIN))))
                 .andExpect(content().string(containsString("申請中・承認済の申請が 2 件あります")))
-                .andExpect(content().string(containsString("貸出中のため")));
+                .andExpect(content().string(containsString("貸出中のため")))
+                // 貸出中なので「修理中」「廃棄」は選べない。現在の「利用可能」は選べる
+                .andExpect(content().string(containsString("value=\"IN_REPAIR\" disabled=\"disabled\"")))
+                .andExpect(content().string(containsString("value=\"DISPOSED\" disabled=\"disabled\"")))
+                .andExpect(content().string(not(containsString("value=\"AVAILABLE\" disabled"))));
+    }
+
+    @Test
+    @DisplayName("貸出中でも、現在の状態（修理中）は選べるまま残す（BR-22）")
+    void editFormLentKeepsCurrentStatus() throws Exception {
+        EquipmentEditView view = editView(true, 0);
+        view.equipment().setStatus(EquipmentStatus.IN_REPAIR);
+        given(equipmentService.getEditView(50L)).willReturn(view);
+
+        mockMvc.perform(get("/admin/equipment/50/edit").with(user(loginUser(Role.ADMIN))))
+                .andExpect(content().string(not(containsString("value=\"IN_REPAIR\" disabled"))))
+                .andExpect(content().string(containsString("value=\"DISPOSED\" disabled=\"disabled\"")));
+    }
+
+    @Test
+    @DisplayName("更新時の入力エラーは、項目の下に表示し、変更履歴・案内も表示したまま、更新処理は呼ばない（NF-22）")
+    void updateInvalid() throws Exception {
+        given(equipmentService.getEditView(50L)).willReturn(editView(false, 2));
+
+        mockMvc.perform(post("/admin/equipment/50").with(user(loginUser(Role.ADMIN))).with(csrf())
+                        .param("version", "7")
+                        .param("assetNumber", "---")
+                        .param("name", "")
+                        .param("categoryId", "1")
+                        .param("status", "AVAILABLE"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("ハイフンだけは不可")))
+                .andExpect(content().string(containsString("名称を入力してください")))
+                .andExpect(content().string(containsString("情シス 管理者1")))
+                .andExpect(content().string(containsString("申請中・承認済の申請が 2 件あります")))
+                // 送られてきた version を隠し項目に残す（DB の最新に置き換えない）
+                .andExpect(content().string(containsString("name=\"version\" value=\"7\"")));
+
+        verify(equipmentService, never()).update(anyLong(), anyInt(), any(), any(), anyLong(), any(), any(), anyLong());
     }
 
     @Test

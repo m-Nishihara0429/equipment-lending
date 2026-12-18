@@ -54,9 +54,14 @@
 
         <label for="status">状態</label>
         <select id="status" th:field="*{status}" th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
-            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">状態</option>
+            <!--
+              BR-22：貸出中なら「修理中」「廃棄」を選べないようにする（現在の状態は選べるまま残す）。
+              送信データを書き換えれば送れるので、サーバーでも必ずチェックしている（I-14）
+            -->
+            <option th:each="s : ${statuses}" th:value="${s}" th:disabled="${edit != null and edit.lent and s.name() != 'AVAILABLE' and s != edit.equipment.status}" th:text="${s.label}">状態</option>
         </select>
-        <p class="hint" th:if="${edit == null}">廃棄済みの備品は登録できません（BR-24）。</p>
+        <!-- BR-24 -->
+        <p class="hint" th:if="${edit == null}">廃棄済みの備品は登録できません。</p>
         <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">エラー</p>
 
         <label for="note">備考</label>
