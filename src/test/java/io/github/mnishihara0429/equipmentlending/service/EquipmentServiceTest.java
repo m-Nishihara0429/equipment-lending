@@ -98,6 +98,19 @@ class EquipmentServiceTest {
     }
 
     @Test
+    @DisplayName("状態「廃棄」では登録できない（BR-24）。「修理中」は登録できる")
+    void disposedNotRegistrable() {
+        assertThatThrownBy(() -> service.register("PC-0001", "ThinkPad", CATEGORY_ID,
+                EquipmentStatus.DISPOSED, null, ADMIN_ID))
+                .isInstanceOf(BusinessRuleException.class)
+                .hasMessage("登録時の状態は「利用可能」か「修理中」を選んでください");
+        verify(equipmentMapper, never()).insert(any());
+
+        assertThat(service.register("PC-0002", "ThinkPad", CATEGORY_ID,
+                EquipmentStatus.IN_REPAIR, null, ADMIN_ID)).isEqualTo(100L);
+    }
+
+    @Test
     @DisplayName("存在しないカテゴリを指定するとエラーにする")
     void unknownCategory() {
         assertThatThrownBy(() -> service.register("PC-0001", "ThinkPad", 999L,

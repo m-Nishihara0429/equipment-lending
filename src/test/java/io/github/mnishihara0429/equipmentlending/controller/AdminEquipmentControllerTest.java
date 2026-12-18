@@ -1,6 +1,7 @@
 package io.github.mnishihara0429.equipmentlending.controller;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -23,12 +24,14 @@ import io.github.mnishihara0429.equipmentlending.domain.User;
 import io.github.mnishihara0429.equipmentlending.security.LoginUser;
 import io.github.mnishihara0429.equipmentlending.service.BusinessRuleException;
 import io.github.mnishihara0429.equipmentlending.service.EquipmentService;
+import jakarta.servlet.RequestDispatcher;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -86,11 +89,20 @@ class AdminEquipmentControllerTest {
     }
 
     @Test
-    @DisplayName("管理者は登録画面を開ける（U-32）")
+    @DisplayName("管理者は登録画面を開ける。状態の選択肢に「廃棄」は出ない（U-32、BR-24）")
     void newForm() throws Exception {
         mockMvc.perform(get("/admin/equipment/new").with(user(loginUser(Role.ADMIN))))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("備品登録")));
+                .andExpect(content().string(containsString("備品登録")))
+                .andExpect(content().string(containsString("value=\"IN_REPAIR\"")))
+                .andExpect(content().string(not(containsString("value=\"DISPOSED\""))));
+    }
+
+    @Test
+    @DisplayName("一覧の検索条件には「廃棄」も出る（廃棄済みの備品も探せる）")
+    void listHasAllStatuses() throws Exception {
+        mockMvc.perform(get("/admin/equipment").with(user(loginUser(Role.ADMIN))))
+                .andExpect(content().string(containsString("value=\"DISPOSED\"")));
     }
 
     @Test
@@ -117,9 +129,67 @@ class AdminEquipmentControllerTest {
                         .param("categoryId", "1")
                         .param("status", "AVAILABLE"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("is-invalid")));
+                .andExpect(content().string(containsString("資産番号は英字・数字・ハイフンで入力してください")))
+                .andExpect(content().string(containsString("名称を入力してください")));
 
         verify(equipmentService, never()).register(anyString(), anyString(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    @DisplayName("資産番号がハイフンだけならエラー。未入力なら「入力してください」だけを出す（BR-23）")
+    void assetNumberHyphenOnlyAndBlank() throws Exception {
+        mockMvc.perform(post("/admin/equipment").with(user(loginUser(Role.ADMIN))).with(csrf())
+                        .param("assetNumber", "---")
+                        .param("name", "ThinkPad")
+                        .param("categoryId", "1")
+                        .param("status", "AVAILABLE"))
+                .andExpect(content().string(containsString("ハイフンだけは不可")));
+
+        mockMvc.perform(post("/admin/equipment").with(user(loginUser(Role.ADMIN))).with(csrf())
+                        .param("assetNumber", "")
+                        .param("name", "ThinkPad")
+                        .param("categoryId", "1")
+                        .param("status", "AVAILABLE"))
+                .andExpect(content().string(containsString("資産番号を入力してください")))
+                .andExpect(content().string(not(containsString("ハイフンだけは不可"))));
+
+        verify(equipmentService, never()).register(anyString(), anyString(), anyLong(), any(), any(), anyLong());
+    }
+
+    @Test
+    @DisplayName("送信データを書き換えて選択肢にない値を送ると、日本語のメッセージを表示する（NF-22）")
+    void typeMismatchMessage() throws Exception {
+        mockMvc.perform(post("/admin/equipment").with(user(loginUser(Role.ADMIN))).with(csrf())
+                        .param("assetNumber", "PC-0001")
+                        .param("name", "ThinkPad")
+                        .param("categoryId", "abc")
+                        .param("status", "FOO"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("カテゴリを選択肢から選んでください")))
+                .andExpect(content().string(containsString("状態を選択肢から選んでください")))
+                .andExpect(content().string(not(containsString("Failed to convert"))));
+    }
+
+    @Test
+    @DisplayName("一覧の検索条件に不正な値があると 400 になる")
+    void listInvalidParam() throws Exception {
+        mockMvc.perform(get("/admin/equipment").with(user(loginUser(Role.ADMIN))).param("status", "FOO"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("共通のエラー画面は、内部の情報を出さずに案内とエラーコードを表示する")
+    void commonErrorPage() throws Exception {
+        // MockMvc はエラー画面への転送をしないため、エラー画面（/error）を直接呼び、400 が起きた状態を再現する
+        // ブラウザと同じく HTML を求める（指定しないと JSON で返される）
+        mockMvc.perform(get("/error").with(user(loginUser(Role.ADMIN))).accept(MediaType.TEXT_HTML)
+                        .requestAttr(RequestDispatcher.ERROR_STATUS_CODE, 400)
+                        .requestAttr(RequestDispatcher.ERROR_REQUEST_URI, "/admin/equipment")
+                        .requestAttr(RequestDispatcher.ERROR_MESSAGE, "secret-detail"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().string(containsString("リクエストの内容が正しくない")))
+                .andExpect(content().string(containsString("エラーコード：400")))
+                .andExpect(content().string(not(containsString("secret-detail"))));
     }
 
     @Test

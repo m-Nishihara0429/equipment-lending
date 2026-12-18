@@ -42,14 +42,15 @@ public class AdminEquipmentController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("categoryId", categoryId);
         model.addAttribute("status", status);
-        addChoices(model);
+        model.addAttribute("categories", categoryMapper.findAll());
+        model.addAttribute("statuses", EquipmentStatus.values());
         return "admin/equipment/list";
     }
 
     /** U-32：備品の登録画面（SC-27） */
     @GetMapping("/new")
     public String newForm(@ModelAttribute("form") EquipmentForm form, Model model) {
-        addChoices(model);
+        addFormChoices(model);
         return "admin/equipment/form";
     }
 
@@ -70,13 +71,13 @@ public class AdminEquipmentController {
                 bindingResult.rejectValue(e.getField(), "business", e.getMessage());
             }
         }
-        addChoices(model);
+        addFormChoices(model);
         return "admin/equipment/form";
     }
 
-    /** 画面の選択肢（カテゴリ・状態） */
-    private void addChoices(Model model) {
+    /** 登録画面の選択肢（カテゴリ・状態）。状態は BR-24 により廃棄を除く */
+    private void addFormChoices(Model model) {
         model.addAttribute("categories", categoryMapper.findAll());
-        model.addAttribute("statuses", EquipmentStatus.values());
+        model.addAttribute("statuses", EquipmentStatus.registrable());
     }
 }

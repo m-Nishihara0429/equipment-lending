@@ -11,10 +11,14 @@ import jakarta.validation.constraints.Size;
  */
 public class EquipmentForm {
 
-    /** BR-23：英字・数字・ハイフンのみ、20文字以内 */
+    /**
+     * BR-23：英字・数字・ハイフンのみ、20文字以内、英字か数字を1文字以上（ハイフンだけは不可）。
+     * 未入力は @NotBlank のエラーだけを出すため、パターンでは空（空白のみ）も通す。
+     */
     @NotBlank(message = "資産番号を入力してください")
     @Size(max = 20, message = "資産番号は20文字以内で入力してください")
-    @Pattern(regexp = "^\\s*[A-Za-z0-9-]*\\s*$", message = "資産番号は英字・数字・ハイフンで入力してください")
+    @Pattern(regexp = "^\\s*([A-Za-z0-9-]*[A-Za-z0-9][A-Za-z0-9-]*)?\\s*$",
+            message = "資産番号は英字・数字・ハイフンで入力してください（ハイフンだけは不可）")
     private String assetNumber;
 
     @NotBlank(message = "名称を入力してください")

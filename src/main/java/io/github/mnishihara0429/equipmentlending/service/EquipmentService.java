@@ -51,6 +51,10 @@ public class EquipmentService {
     public long register(String assetNumber, String name, long categoryId, EquipmentStatus status,
                          String note, long operatorId) {
         String normalizedAssetNumber = normalizeAssetNumber(assetNumber);
+        // BR-24：画面の選択肢から外していても、送信データを書き換えられる可能性があるためサーバーでも確かめる
+        if (status == null || !status.isRegistrable()) {
+            throw new BusinessRuleException("status", "登録時の状態は「利用可能」か「修理中」を選んでください");
+        }
         if (categoryMapper.findById(categoryId) == null) {
             throw new BusinessRuleException("categoryId", "カテゴリを選択してください");
         }
