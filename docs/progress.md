@@ -9,7 +9,7 @@
 | 1. 要件定義 | ✅ 完了（v1.4） | [01_requirements.md](01_requirements.md) |
 | 2. 設計 | ✅ 完了 | [02_screen_design.md](02_screen_design.md)（画面 v1.0）、[03_database_design.md](03_database_design.md)（DB v1.0）、[04_url_design.md](04_url_design.md)（URL v1.0） |
 | 3. 環境構築 | ✅ 完了（PC-B） | PostgreSQL、JDK 25、Git / GitHub、Spring Boot プロジェクト、[README](../README.md) の環境構築手順 |
-| 4. 実装 | ⬜ 未着手 | Must の機能から順に |
+| 4. 実装 | 🔄 作業中 | テーブル作成（V1）済み。Must の機能から順に |
 | 5. テスト・公開 | ⬜ 未着手 | 自動テスト、README の整備 |
 
 ## 次にやること
@@ -27,7 +27,11 @@
 4. ✅ Spring Boot プロジェクトを作成し、データベースにつながることを確認（`mvnw test` 成功）
 5. ✅ README に別PCでの環境構築手順を書く（NF-51）。PC-A で環境を作るときに手順どおりにできるか確かめ、違っていたら直す
 
-**次は実装**：最初に Flyway でテーブルを作る SQL（`V1__create_tables.sql`）を書き、DB設計どおりにテーブルができることを確認する
+**実装**
+
+1. ✅ テーブル作成：`src/main/resources/db/migration/V1__create_tables.sql`（7テーブル・制約・インデックス）。制約の動作を10パターンで確認済み
+2. ⬜ 初期データ：カテゴリの初期値（7.3）と、最初の管理者2名（BR-17）← 次はここ。管理者の初期パスワードをソースに書かない方法（NF-52）を決める必要がある
+3. ⬜ ログイン（F-01、F-02、F-03）から順に Must の機能を実装
 
 ### 開発の基本操作（PC-B）
 
@@ -130,4 +134,5 @@ Windows サービスとして登録していない（管理者権限がないた
 - JDK 25（Temurin 25.0.5.1）の zip を公式チェックサムと照合し、`dev\tools\jdk25` に展開
 - Spring Boot プロジェクトを作成（E-6〜E-9 を決定）。JDK 25 で `mvnw test` が成功し、PostgreSQL への接続と Flyway の動作を確認
 - README に開発環境の作り方（必要なソフト、DB作成、環境変数、JDK 設定、起動、トラブル対処）を記載。`spring-boot:run` で起動し 8080 番で応答することを確認。**環境構築が完了**
+- 実装に着手。`V1__create_tables.sql` でDB設計どおりに7テーブルを作成。重複期間の拒否（排他制約）、90日上限、却下理由・返却状態の必須、使用中カテゴリの削除拒否など10パターンを確認（確認はロールバックしデータは残していない）
 - Git 管理を開始し最初のコミット。GitHub に公開リポジトリを作成。公開に備え、progress.md のコンピューター名を「PC-A／PC-B」に置き換え、コミットのメールを noreply アドレスにした

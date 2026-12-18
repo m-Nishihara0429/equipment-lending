@@ -2,7 +2,7 @@
 
 | 項目 | 内容 |
 |---|---|
-| 版数 | 1.0 |
+| 版数 | 1.1 |
 | 作成日 | 2026-12-18 |
 | 状態 | 確定 |
 | 元にする文書 | [01_requirements.md](01_requirements.md) v1.4、[02_screen_design.md](02_screen_design.md) v1.0 |
@@ -14,6 +14,7 @@
 |---|---|---|
 | 0.1 | 2026-12-18 | 初版作成（たたき台） |
 | 1.0 | 2026-12-18 | 確認事項 DB-1〜DB-5 を決定し確定 |
+| 1.1 | 2026-12-18 | 実装（`V1__create_tables.sql`）に合わせ、users.email に小文字チェックの CHECK 制約を明記 |
 
 ---
 
@@ -107,7 +108,7 @@ erDiagram
 | 列名 | 型 | 制約 | 説明 | 対応 |
 |---|---|---|---|---|
 | id | bigint | PK | | |
-| email | varchar(255) | NN、UK | ログインID。大文字・小文字を区別せず一意とする（小文字にそろえて保存） | F-01 |
+| email | varchar(255) | NN、UK、CHECK（`email = lower(email)`） | ログインID。大文字・小文字を区別せず一意とする（小文字にそろえて保存） | F-01 |
 | name | varchar(100) | NN | 氏名 | |
 | password_hash | varchar(255) | NN | ハッシュ化したパスワード（BCrypt） | NF-01 |
 | role | varchar(20) | NN、CHECK（`EMPLOYEE`、`ADMIN`） | 権限 | NF-03、F-28 |
