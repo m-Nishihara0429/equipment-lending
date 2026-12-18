@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ja" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>備品登録 | 備品貸出管理</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+
+<!-- SC-27 備品登録・編集（F-26）。今は登録のみ。編集は 4-2 で追加する -->
+<main class="container narrow-wide">
+    <h1>備品登録</h1>
+
+    <form th:action="@{/admin/equipment}" th:object="${form}" method="post" class="form" novalidate>
+        <label for="assetNumber">資産番号</label>
+        <input type="text" id="assetNumber" th:field="*{assetNumber}" maxlength="20" placeholder="例：PC-0001"
+               th:classappend="${#fields.hasErrors('assetNumber')} ? 'is-invalid'">
+        <p class="hint">英字・数字・ハイフンで20文字以内。英字は大文字で保存されます。</p>
+        <p class="field-error" th:if="${#fields.hasErrors('assetNumber')}" th:errors="*{assetNumber}">エラー</p>
+
+        <label for="name">名称</label>
+        <input type="text" id="name" th:field="*{name}" maxlength="100" placeholder="例：ThinkPad X1 Carbon"
+               th:classappend="${#fields.hasErrors('name')} ? 'is-invalid'">
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">エラー</p>
+
+        <label for="categoryId">カテゴリ</label>
+        <select id="categoryId" th:field="*{categoryId}" th:classappend="${#fields.hasErrors('categoryId')} ? 'is-invalid'">
+            <option value="">選択してください</option>
+            <option th:each="c : ${categories}" th:value="${c.id}"
+                    th:text="|${c.name}（標準 ${c.standardLoanDays} 日）|">カテゴリ</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('categoryId')}" th:errors="*{categoryId}">エラー</p>
+
+        <label for="status">状態</label>
+        <select id="status" th:field="*{status}" th:classappend="${#fields.hasErrors('status')} ? 'is-invalid'">
+            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.label}">状態</option>
+        </select>
+        <p class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}">エラー</p>
+
+        <label for="note">備考</label>
+        <textarea id="note" th:field="*{note}" rows="3" maxlength="500" placeholder="型番・付属品など"
+                  th:classappend="${#fields.hasErrors('note')} ? 'is-invalid'"></textarea>
+        <p class="field-error" th:if="${#fields.hasErrors('note')}" th:errors="*{note}">エラー</p>
+
+        <div class="form-actions">
+            <a th:href="@{/admin/equipment}">一覧に戻る</a>
+            <button type="submit" class="button primary">登録する</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

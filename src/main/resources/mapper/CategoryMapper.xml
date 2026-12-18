@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.mnishihara0429.equipmentlending.mapper.CategoryMapper">
+
+    <select id="findAll" resultType="io.github.mnishihara0429.equipmentlending.domain.Category">
+        SELECT id, name, standard_loan_days, version
+          FROM categories
+         ORDER BY id
+    </select>
+
+    <select id="findById" resultType="io.github.mnishihara0429.equipmentlending.domain.Category">
+        SELECT id, name, standard_loan_days, version
+          FROM categories
+         WHERE id = #{id}
+    </select>
+
+</mapper>

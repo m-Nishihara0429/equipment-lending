@@ -43,9 +43,39 @@ h1 { font-size: 1.5rem; margin: 0 0 16px; }
 .message.error { background: #fde8e8; color: #9b1c1c; border: 1px solid #f8b4b4; }
 .message.info { background: #e1effe; color: #1e429f; border: 1px solid #a4cafe; }
 
+.container.narrow-wide { max-width: 640px; }
+.page-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.page-title .button { margin-top: 0; text-decoration: none; }
+
+/* ---- 検索フォーム ---- */
+.search-form {
+    display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px;
+    padding: 12px; margin: 8px 0 16px; background: #fff; border: 1px solid #e4e7eb; border-radius: 4px;
+}
+.search-form label { display: flex; flex-direction: column; font-size: 0.9rem; gap: 4px; }
+.search-form input, .search-form select { padding: 6px 8px; border: 1px solid #cbd2d9; border-radius: 4px; }
+.search-form .button { margin-top: 0; background: #52606d; color: #fff; }
+
+/* ---- 表（スマートフォンでは横にスクロール） ---- */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: #fff; }
+.table th, .table td { padding: 8px 10px; border-bottom: 1px solid #e4e7eb; text-align: left; white-space: nowrap; }
+.table th { background: #f0f4f8; font-size: 0.9rem; }
+.table td.empty { text-align: center; color: #7b8794; }
+.status { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 0.85rem; }
+.status-AVAILABLE { background: #def7ec; color: #03543f; }
+.status-IN_REPAIR { background: #fdf6b2; color: #723b13; }
+.status-DISPOSED { background: #e4e7eb; color: #52606d; }
+
 /* ---- フォーム ---- */
 .form { display: flex; flex-direction: column; gap: 6px; }
 .form label { font-weight: bold; margin-top: 8px; }
+.form select, .form textarea {
+    padding: 10px; font-size: 1rem; font-family: inherit;
+    border: 1px solid #cbd2d9; border-radius: 4px; background: #fff;
+}
+.form select.is-invalid, .form textarea.is-invalid { border-color: #e02424; background: #fdf2f2; }
+.form-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
 .form input {
     padding: 10px; font-size: 1rem;
     border: 1px solid #cbd2d9; border-radius: 4px; background: #fff;

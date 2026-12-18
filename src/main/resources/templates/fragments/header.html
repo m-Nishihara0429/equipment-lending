@@ -7,6 +7,7 @@
     <nav class="site-nav" sec:authorize="isAuthenticated()">
         <a th:href="@{/equipment}">備品一覧</a>
         <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}">管理者メニュー</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/equipment}">備品管理</a>
         <span class="user-name" sec:authentication="principal.name">氏名</span>
         <a th:href="@{/password}">パスワード変更</a>
         <!-- ログアウトは POST で送る（U-P1）。th:action を使うと CSRF トークンが自動で入る（NF-05） -->
