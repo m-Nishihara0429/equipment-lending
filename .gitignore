@@ -1,0 +1,32 @@
+# ビルド結果（Maven）
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE・エディタ
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+.classpath
+.project
+.settings/
+.factorypath
+bin/
+
+# OS が作るファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ログ
+*.log
+logs/
+
+# PC 固有の設定・秘密情報（NF-52：ソースに書かない）
+.env
+*.env
+application-local.yml
+application-local.properties
+
+# Claude Code の PC 固有の設定
+.claude/settings.local.json

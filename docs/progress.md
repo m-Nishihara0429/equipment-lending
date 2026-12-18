@@ -1,0 +1,108 @@
+# 進捗・引き継ぎメモ
+
+作業を始めるときはこのファイルを読み、終えるときに更新する。
+
+## 現在の状況
+
+| 工程 | 状態 | 成果物 |
+|---|---|---|
+| 1. 要件定義 | ✅ 完了（v1.4） | [01_requirements.md](01_requirements.md) |
+| 2. 設計 | ✅ 完了 | [02_screen_design.md](02_screen_design.md)（画面 v1.0）、[03_database_design.md](03_database_design.md)（DB v1.0）、[04_url_design.md](04_url_design.md)（URL v1.0） |
+| 3. 環境構築 | 🔄 作業中 | PostgreSQL（PC-B 済）、JDK 25、Git / GitHub、Spring Boot プロジェクト |
+| 4. 実装 | ⬜ 未着手 | Must の機能から順に |
+| 5. テスト・公開 | ⬜ 未着手 | 自動テスト、README の整備 |
+
+## 次にやること
+
+**環境構築の続き**（Claude に「progress.md の続きから」と伝えればよい）
+
+1. ✅ PostgreSQL：専用のデータベースとユーザーを作成（PC-B）
+2. ✅ JDK 25：Eclipse Temurin 25.0.5.1 を `%USERPROFILE%\dev\tools\jdk25` に展開（チェックサム照合済み）。JAVA_HOME は JDK 21 のまま（他の用途で使っているため変更しない）。このプロジェクトで JDK 25 を使う方法は手順4で決める
+3. ⬜ Git の初期設定（user.name など）、GitHub に **公開リポジトリ** を作成、Dependabot を有効化（R-S8） ← 今ここ
+4. ⬜ Spring Boot プロジェクトを作成し、データベースにつながることを確認
+5. ⬜ README に別PCでの環境構築手順を書く（NF-51）
+
+### 環境構築の決定事項（2026-12-18）
+
+| No | 内容 | 決定 |
+|---|---|---|
+| E-1 | JDK 25 の入れ方 | 管理者権限のいらない zip 版をユーザーフォルダに置く。既存の JDK 21・24 や JAVA_HOME は変更しない |
+| E-2 | PostgreSQL の用意 | 各PCに直接入れる（16系）。Docker は使わない（PC-B では管理者権限がなく入れられないため） |
+| E-3 | GitHub | 公開（Public）リポジトリで作る |
+| E-4 | Mailpit（ダミーメールサーバー） | メール機能（F-31〜35）の実装時に用意する |
+| E-5 | DB の接続情報 | Windows のユーザー環境変数 `EQL_DB_URL`、`EQL_DB_USERNAME`、`EQL_DB_PASSWORD` に保存し、アプリはそこから読む（NF-52）。PostgreSQL 管理者（postgres）のパスワードは `EQL_PG_SUPERUSER_PASSWORD` |
+
+### PostgreSQL の起動・停止（PC-B）
+
+Windows サービスとして登録していない（管理者権限がないため）ので、**PC を再起動したら手動で起動する**。
+
+```powershell
+# 起動
+& "$env:USERPROFILE\dev\tools\pgsql\bin\pg_ctl.exe" -D "$env:USERPROFILE\dev\data\equipment-lending\pgdata" -l "$env:USERPROFILE\dev\data\equipment-lending\postgresql.log" start
+# 状態確認
+& "$env:USERPROFILE\dev\tools\pgsql\bin\pg_ctl.exe" -D "$env:USERPROFILE\dev\data\equipment-lending\pgdata" status
+# 停止
+& "$env:USERPROFILE\dev\tools\pgsql\bin\pg_ctl.exe" -D "$env:USERPROFILE\dev\data\equipment-lending\pgdata" stop
+```
+
+- データ：`%USERPROFILE%\dev\data\equipment-lending\pgdata`（プロジェクトの外。Git に入れない）
+- データベース名・ユーザー名：`equipment_lending`（アプリ専用。postgres はアプリから使わない）
+- 文字コード UTF8、ロケール C。拡張機能 btree_gist（DB-1 の排他制約で使う）はアプリ用ユーザーで作成できることを確認済み
+
+## 別のPCで作業を再開するには
+
+### 今の段階（Git 導入前）
+
+1. このフォルダ `equipment-lending` を丸ごと USB メモリやクラウドストレージ（OneDrive など）でコピーする
+2. 新しいPCで VS Code を開き、**`equipment-lending` フォルダを開いてから** Claude Code を起動する
+   - フォルダ直下の `CLAUDE.md` が自動で読み込まれ、ルールと決定事項が引き継がれる
+3. Claude に「progress.md を読んで続きから」と伝える
+
+### Git / GitHub 導入後
+
+1. 新しいPCで `git clone` する（手順は環境構築の後に README に書く）
+2. 作業を始める前に `git pull`、終わったら `git commit` と `git push`
+
+### 各PCに必要なソフト
+
+| ソフト | 用途 | PC-A（2026-12-17 に作業） | PC-B（2026-12-18 時点） |
+|---|---|---|---|
+| JDK 25 | Java の実行・コンパイル | ✅ インストール済み | ✅ Temurin 25.0.5.1（`dev\tools\jdk25`。JAVA_HOME は 21 のまま） |
+| Git | ソース管理・GitHub との同期 | ❌ 未インストール | ✅ 2.56（`dev\tools\git`） |
+| PostgreSQL 16 | データベース | ❌ 未インストール | ✅ 16.10（`dev\tools\pgsql`）。専用DB作成済み |
+| VS Code ＋ Java 拡張機能 | 開発 | — | — |
+
+※ PC-B は管理者権限がなく、Docker・WSL は使えない。
+
+※ Maven は Maven Wrapper（mvnw）を使うためインストール不要。
+
+## 作業ログ
+
+### 2026-12-17
+
+- 題材を決定：社内SE向けの業務システムとして「備品貸出管理システム」、Java（Spring Boot）で開発
+- 要件定義書を作成し、v1.0 で確定
+  - 予約と即日利用を「利用開始日〜返却予定日」を持つ1つの申請に統合
+  - 申請 → 管理者承認 → 受け渡し → 返却 の流れ。期限切れはメールで通知
+  - 標準貸出日数を超える申請は理由必須（上限90日）
+  - 職務分掌：自分の申請の承認・却下・貸出記録・返却記録は不可、管理者は常に2名以上
+- データベースを MySQL から PostgreSQL に変更
+
+### 2026-12-18
+
+- 設計に着手。画面設計書（画面一覧・画面遷移図）v0.2 を作成（全17画面）
+- 決定：利用申請に確認画面を設ける（D-1）／ログイン後は社員＝備品一覧、管理者＝貸出状況一覧（D-2）／貸出記録は申請詳細のボタンで行い、返却記録のみ専用画面（D-3）
+- 要件定義書を v1.1 に更新：申請を含むすべてのステータス変更について「どのアカウントが・いつ」を操作履歴テーブルに記録する（BR-11、NF-61）。履歴は追加のみ。管理者用申請詳細で履歴を表示、本人用は操作者名なし
+- 監査・セキュリティの観点でレビューし、要件定義書を v1.2 に更新（13章にレビュー記録）
+  - 追加：マスタ変更履歴（BR-18）、物理削除禁止（BR-19）、自分の権限変更禁止（BR-20）、初回パスワード変更強制（BR-21）、ログインロック 5回/15分（NF-07）、パスワード8文字以上（NF-08）、セッション30分（NF-09）、予約者名の非表示（NF-10）、状態遷移の検証と楽観ロック（NF-32）、変更履歴・ログイン履歴（NF-62・63）
+  - F-03 パスワード変更を Should → Must に変更（強制変更に必要なため）
+  - 低の4件（R-A6、R-S6〜S8）は実装方針として該当工程で対応
+- 画面設計書を v0.4 に更新。確認事項 D-4 が残っている
+- D-4 を決定（変更履歴は編集画面に表示、ログイン履歴画面 SC-31 を追加）。要件定義書 v1.3（F-20 追加）、画面設計書 v1.0 で確定
+- データベース設計書 v0.1 を作成（users、categories、equipment、loan_requests、loan_request_histories、change_histories、login_histories）
+- DB-1〜DB-5 を決定しデータベース設計書 v1.0 で確定（二重受付は排他制約、システム操作者は NULL、変更履歴は1項目1行、備品は5項目、利用日数は両端を含める）。要件定義書 v1.4 に「利用日数」の定義を追加
+- URL設計書 v0.1 を作成（42本）
+- U-1〜U-3 を決定しURL設計書 v1.0 で確定（GET/POST のみ、確認画面は隠し項目、他人の申請は 404）。**設計工程が完了**
+- 環境構築に着手（PC: PC-B）。決定事項 E-1〜E-5 を記録
+- PostgreSQL 16 で専用のデータベースとアプリ用ユーザー `equipment_lending` を作成。接続情報はユーザー環境変数に保存
+- JDK 25（Temurin 25.0.5.1）の zip を公式チェックサムと照合し、`dev\tools\jdk25` に展開
