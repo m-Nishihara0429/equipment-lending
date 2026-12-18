@@ -8,7 +8,7 @@
 |---|---|---|
 | 1. 要件定義 | ✅ 完了（v1.4） | [01_requirements.md](01_requirements.md) |
 | 2. 設計 | ✅ 完了 | [02_screen_design.md](02_screen_design.md)（画面 v1.0）、[03_database_design.md](03_database_design.md)（DB v1.0）、[04_url_design.md](04_url_design.md)（URL v1.0） |
-| 3. 環境構築 | 🔄 作業中 | PostgreSQL（PC-B 済）、JDK 25、Git / GitHub、Spring Boot プロジェクト |
+| 3. 環境構築 | ✅ 完了（PC-B） | PostgreSQL、JDK 25、Git / GitHub、Spring Boot プロジェクト、[README](../README.md) の環境構築手順 |
 | 4. 実装 | ⬜ 未着手 | Must の機能から順に |
 | 5. テスト・公開 | ⬜ 未着手 | 自動テスト、README の整備 |
 
@@ -25,8 +25,9 @@
    - ⬜ Dependabot を有効化（R-S8）：GitHub の Settings → Advanced Security（または Code security）→ Dependabot alerts を Enable（ユーザー作業）
    - コミットの名前・メールはリポジトリ単位の設定（`git config --local`）。メールは GitHub の noreply アドレス（公開リポジトリで本物のアドレスを出さないため）。**別のPCで clone したときも同じ設定をする**
 4. ✅ Spring Boot プロジェクトを作成し、データベースにつながることを確認（`mvnw test` 成功）
-5. ⬜ README に別PCでの環境構築手順を書く（NF-51） ← 次はここ
-6. その後、実装へ：最初は Flyway でテーブルを作る SQL（V1）を書き、DB設計どおりにテーブルができることを確認する
+5. ✅ README に別PCでの環境構築手順を書く（NF-51）。PC-A で環境を作るときに手順どおりにできるか確かめ、違っていたら直す
+
+**次は実装**：最初に Flyway でテーブルを作る SQL（`V1__create_tables.sql`）を書き、DB設計どおりにテーブルができることを確認する
 
 ### 開発の基本操作（PC-B）
 
@@ -128,4 +129,5 @@ Windows サービスとして登録していない（管理者権限がないた
 - PostgreSQL 16 で専用のデータベースとアプリ用ユーザー `equipment_lending` を作成。接続情報はユーザー環境変数に保存
 - JDK 25（Temurin 25.0.5.1）の zip を公式チェックサムと照合し、`dev\tools\jdk25` に展開
 - Spring Boot プロジェクトを作成（E-6〜E-9 を決定）。JDK 25 で `mvnw test` が成功し、PostgreSQL への接続と Flyway の動作を確認
+- README に開発環境の作り方（必要なソフト、DB作成、環境変数、JDK 設定、起動、トラブル対処）を記載。`spring-boot:run` で起動し 8080 番で応答することを確認。**環境構築が完了**
 - Git 管理を開始し最初のコミット。GitHub に公開リポジトリを作成。公開に備え、progress.md のコンピューター名を「PC-A／PC-B」に置き換え、コミットのメールを noreply アドレスにした
