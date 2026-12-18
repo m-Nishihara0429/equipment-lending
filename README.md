@@ -13,7 +13,7 @@
 
 ## 技術構成
 
-Java 25 / Spring Boot / Spring Security / Thymeleaf / PostgreSQL
+Java 25 / Spring Boot 4.1 / Spring Security / Thymeleaf / MyBatis / Flyway / PostgreSQL 16
 
 ## ドキュメント
 

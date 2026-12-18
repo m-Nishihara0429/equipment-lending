@@ -22,10 +22,17 @@
    - ✅ `git init`、.gitignore・.gitattributes を作成、最初のコミット
    - ✅ GitHub に公開リポジトリ https://github.com/m-Nishihara0429/equipment-lending を作成
    - ✅ 最初の push（ユーザーが VS Code のターミナルで実行。Claude のシェルからは GitHub のログイン画面を出せないため、初回の認証はユーザーが行う）
-   - ⬜ Dependabot を有効化（R-S8）：GitHub の Settings → Advanced Security（または Code security）→ Dependabot alerts を Enable ← 今ここ（Spring Boot プロジェクト作成後でも可）
+   - ⬜ Dependabot を有効化（R-S8）：GitHub の Settings → Advanced Security（または Code security）→ Dependabot alerts を Enable（ユーザー作業）
    - コミットの名前・メールはリポジトリ単位の設定（`git config --local`）。メールは GitHub の noreply アドレス（公開リポジトリで本物のアドレスを出さないため）。**別のPCで clone したときも同じ設定をする**
-4. ⬜ Spring Boot プロジェクトを作成し、データベースにつながることを確認
-5. ⬜ README に別PCでの環境構築手順を書く（NF-51）
+4. ✅ Spring Boot プロジェクトを作成し、データベースにつながることを確認（`mvnw test` 成功）
+5. ⬜ README に別PCでの環境構築手順を書く（NF-51） ← 次はここ
+6. その後、実装へ：最初は Flyway でテーブルを作る SQL（V1）を書き、DB設計どおりにテーブルができることを確認する
+
+### 開発の基本操作（PC-B）
+
+- VS Code のターミナルは `.vscode/settings.json` により JDK 25 が使われる（このファイルは PC ごとに作る。Git には入れない）
+- テスト：`.\mvnw.cmd test`　起動：`.\mvnw.cmd spring-boot:run`
+- DB の接続情報は環境変数 `EQL_DB_*` から読む。**VS Code をすべてのウィンドウを閉じて開き直さないと環境変数が反映されない**
 
 ### 環境構築の決定事項（2026-12-18）
 
@@ -35,6 +42,10 @@
 | E-2 | PostgreSQL の用意 | 各PCに直接入れる（16系）。Docker は使わない（PC-B では管理者権限がなく入れられないため） |
 | E-3 | GitHub | 公開（Public）リポジトリで作る |
 | E-4 | Mailpit（ダミーメールサーバー） | メール機能（F-31〜35）の実装時に用意する |
+| E-6 | Spring Boot のバージョン | 4.1.3（4.2.0 が最新だが、MyBatis の Spring Boot 用ライブラリが 4.1 系までしか対応していないため。対応したら上げる） |
+| E-7 | データベースアクセス | MyBatis（SQL を自分で書く）。テーブルの作成・変更は Flyway（`src/main/resources/db/migration` に番号付き SQL を置く） |
+| E-8 | Lombok | 使わない。値を運ぶだけのクラスは Java の record で書く |
+| E-9 | パッケージ名 | `io.github.mnishihara0429.equipmentlending` |
 | E-5 | DB の接続情報 | Windows のユーザー環境変数 `EQL_DB_URL`、`EQL_DB_USERNAME`、`EQL_DB_PASSWORD` に保存し、アプリはそこから読む（NF-52）。PostgreSQL 管理者（postgres）のパスワードは `EQL_PG_SUPERUSER_PASSWORD` |
 
 ### PostgreSQL の起動・停止（PC-B）
@@ -116,4 +127,5 @@ Windows サービスとして登録していない（管理者権限がないた
 - 環境構築に着手（PC: PC-B）。決定事項 E-1〜E-5 を記録
 - PostgreSQL 16 で専用のデータベースとアプリ用ユーザー `equipment_lending` を作成。接続情報はユーザー環境変数に保存
 - JDK 25（Temurin 25.0.5.1）の zip を公式チェックサムと照合し、`dev\tools\jdk25` に展開
+- Spring Boot プロジェクトを作成（E-6〜E-9 を決定）。JDK 25 で `mvnw test` が成功し、PostgreSQL への接続と Flyway の動作を確認
 - Git 管理を開始し最初のコミット。GitHub に公開リポジトリを作成。公開に備え、progress.md のコンピューター名を「PC-A／PC-B」に置き換え、コミットのメールを noreply アドレスにした
