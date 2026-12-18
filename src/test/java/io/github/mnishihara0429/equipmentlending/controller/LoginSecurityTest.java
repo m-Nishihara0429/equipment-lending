@@ -1,7 +1,10 @@
 package io.github.mnishihara0429.equipmentlending.controller;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestBuilders.formLogin;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
@@ -16,11 +19,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import io.github.mnishihara0429.equipmentlending.domain.Role;
 import io.github.mnishihara0429.equipmentlending.domain.User;
 import io.github.mnishihara0429.equipmentlending.security.LoginUser;
+import io.github.mnishihara0429.equipmentlending.service.LoginAttemptService;
+import java.time.OffsetDateTime;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,7 +52,15 @@ class LoginSecurityTest {
     @MockitoBean
     UserDetailsService userDetailsService;
 
+    // ログインの後処理（失敗回数・履歴の記録）もモックにし、DB に書き込まないようにする
+    @MockitoBean
+    LoginAttemptService loginAttemptService;
+
     private LoginUser loginUser(Role role, boolean enabled) {
+        return loginUser(role, enabled, null);
+    }
+
+    private LoginUser loginUser(Role role, boolean enabled, OffsetDateTime lockedUntil) {
         User user = new User();
         user.setId(role == Role.ADMIN ? 1L : 2L);
         user.setEmail(role == Role.ADMIN ? "admin@example.com" : "employee@example.com");
@@ -53,6 +68,7 @@ class LoginSecurityTest {
         user.setPasswordHash(passwordEncoder.encode("password1"));
         user.setRole(role);
         user.setEnabled(enabled);
+        user.setLockedUntil(lockedUntil);
         return new LoginUser(user);
     }
 
@@ -84,6 +100,41 @@ class LoginSecurityTest {
         mockMvc.perform(formLogin("/login").userParameter("email").user("employee@example.com").password("password1"))
                 .andExpect(redirectedUrl("/"))
                 .andExpect(authenticated());
+
+        // 成功を記録する（NF-63）
+        verify(loginAttemptService).recordSuccess(eq(2L), eq("employee@example.com"), anyString());
+    }
+
+    // ---- ロック（NF-07） ----
+
+    @Test
+    @DisplayName("ロック中のユーザーは、パスワードが正しくてもログインできず、ロックの案内へ戻る（NF-07）")
+    void lockedUserCannotLogin() throws Exception {
+        given(userDetailsService.loadUserByUsername(anyString()))
+                .willReturn(loginUser(Role.EMPLOYEE, true, OffsetDateTime.now().plusMinutes(10)));
+        given(loginAttemptService.recordFailure(anyString(), any(LockedException.class), anyString())).willReturn(true);
+
+        mockMvc.perform(formLogin("/login").userParameter("email").user("employee@example.com").password("password1"))
+                .andExpect(redirectedUrl("/login?locked"))
+                .andExpect(unauthenticated());
+    }
+
+    @Test
+    @DisplayName("今回の失敗でロックされた（5回目）ときも、ロックの案内へ戻る（NF-07）")
+    void fifthFailureShowsLocked() throws Exception {
+        given(userDetailsService.loadUserByUsername(anyString())).willReturn(loginUser(Role.EMPLOYEE, true));
+        given(loginAttemptService.recordFailure(anyString(), any(BadCredentialsException.class), anyString())).willReturn(true);
+
+        mockMvc.perform(formLogin("/login").userParameter("email").user("employee@example.com").password("wrong-password"))
+                .andExpect(redirectedUrl("/login?locked"));
+    }
+
+    @Test
+    @DisplayName("ログイン画面にロックの案内が表示される（SC-01）")
+    void loginPageShowsLockedMessage() throws Exception {
+        mockMvc.perform(get("/login").param("locked", ""))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("一時的にロックしています")));
     }
 
     @Test

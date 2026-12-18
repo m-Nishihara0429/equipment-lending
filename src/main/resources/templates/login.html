@@ -15,6 +15,10 @@
 
     <!-- 失敗理由は区別せず、同じメッセージだけを出す（NF-07） -->
     <p class="message error" th:if="${param.error}">メールアドレスまたはパスワードが違います</p>
+    <!-- 5回続けて失敗した・ロック中（NF-07） -->
+    <p class="message error" th:if="${param.locked}">
+        ログインに続けて失敗したため、このアカウントを一時的にロックしています。15分ほどたってから、もう一度お試しください。
+    </p>
     <p class="message info" th:if="${param.logout}">ログアウトしました</p>
 
     <form th:action="@{/login}" method="post" class="form">

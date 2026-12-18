@@ -1,5 +1,7 @@
 package io.github.mnishihara0429.equipmentlending.config;
 
+import io.github.mnishihara0429.equipmentlending.security.LoginFailureHandler;
+import io.github.mnishihara0429.equipmentlending.security.LoginSuccessHandler;
 import io.github.mnishihara0429.equipmentlending.security.PasswordChangeRequiredFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,7 +19,9 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 public class SecurityConfig {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+                                                   LoginSuccessHandler loginSuccessHandler,
+                                                   LoginFailureHandler loginFailureHandler) throws Exception {
         http
             // URL ごとのアクセス制限（上から順に判定される）
             .authorizeHttpRequests(auth -> auth
@@ -31,8 +35,10 @@ public class SecurityConfig {
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("email")          // 入力欄の name。既定の "username" から変更
-                .defaultSuccessUrl("/", true)        // ログイン後は "/" で権限に応じて振り分ける（U-03）
-                .failureUrl("/login?error")
+                // 成功：履歴を記録して "/" へ（"/" で権限に応じて振り分ける。U-03、NF-63）
+                .successHandler(loginSuccessHandler)
+                // 失敗：失敗回数を数えてロック・履歴を記録し、ログイン画面へ戻す（NF-07、NF-63）
+                .failureHandler(loginFailureHandler)
                 .permitAll())
             // ログアウト（F-02、U-04）。POST のみ受け付ける（U-P1）
             .logout(logout -> logout

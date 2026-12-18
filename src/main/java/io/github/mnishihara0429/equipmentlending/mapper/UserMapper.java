@@ -27,6 +27,18 @@ public interface UserMapper {
                        @Param("passwordHash") String passwordHash,
                        @Param("version") int version);
 
+    /**
+     * ログイン失敗を1回数える。失敗回数が maxFailures に達したら、lockMinutes 分ロックして回数を 0 に戻す（NF-07）。
+     * 同時に何回失敗しても数え漏れが起きないよう、読み込まずに SQL の中で数える。
+     * ※ ユーザー情報の変更ではないため version（楽観ロック）は変えない
+     */
+    void recordLoginFailure(@Param("id") long id,
+                            @Param("maxFailures") int maxFailures,
+                            @Param("lockMinutes") int lockMinutes);
+
+    /** ログイン成功時に、失敗回数とロックを解除する（NF-07） */
+    void resetLoginFailures(@Param("id") long id);
+
     /** 指定した権限のユーザー数（無効のユーザーも含む） */
     long countByRole(@Param("role") Role role);
 

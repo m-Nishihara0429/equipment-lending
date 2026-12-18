@@ -31,6 +31,26 @@
            AND version = #{version}
     </update>
 
+    <!-- SET の右辺の failed_login_count は「更新前の値」を指す。
+         5回目の失敗（更新前が4）で、ロック期限を設定し、回数を 0 に戻す -->
+    <update id="recordLoginFailure">
+        UPDATE users
+           SET failed_login_count = CASE WHEN failed_login_count + 1 &gt;= #{maxFailures} THEN 0
+                                         ELSE failed_login_count + 1 END,
+               locked_until       = CASE WHEN failed_login_count + 1 &gt;= #{maxFailures}
+                                         THEN now() + make_interval(mins =&gt; #{lockMinutes})
+                                         ELSE locked_until END
+         WHERE id = #{id}
+    </update>
+
+    <update id="resetLoginFailures">
+        UPDATE users
+           SET failed_login_count = 0,
+               locked_until = NULL
+         WHERE id = #{id}
+           AND (failed_login_count &lt;&gt; 0 OR locked_until IS NOT NULL)
+    </update>
+
     <select id="countByRole" resultType="long">
         SELECT count(*)
           FROM users
