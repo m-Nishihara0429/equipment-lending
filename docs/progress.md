@@ -18,7 +18,12 @@
 
 1. ✅ PostgreSQL：専用のデータベースとユーザーを作成（PC-B）
 2. ✅ JDK 25：Eclipse Temurin 25.0.5.1 を `%USERPROFILE%\dev\tools\jdk25` に展開（チェックサム照合済み）。JAVA_HOME は JDK 21 のまま（他の用途で使っているため変更しない）。このプロジェクトで JDK 25 を使う方法は手順4で決める
-3. ⬜ Git の初期設定（user.name など）、GitHub に **公開リポジトリ** を作成、Dependabot を有効化（R-S8） ← 今ここ
+3. 🔄 Git / GitHub
+   - ✅ `git init`、.gitignore・.gitattributes を作成、最初のコミット
+   - ✅ GitHub に公開リポジトリ https://github.com/m-Nishihara0429/equipment-lending を作成
+   - ⬜ 最初の push（ユーザーが VS Code のターミナルで `git push -u origin main` を実行。Claude のシェルからはログイン画面を出せないため） ← 今ここ
+   - ⬜ Dependabot を有効化（R-S8）
+   - コミットの名前・メールはリポジトリ単位の設定（`git config --local`）。メールは GitHub の noreply アドレス（公開リポジトリで本物のアドレスを出さないため）。**別のPCで clone したときも同じ設定をする**
 4. ⬜ Spring Boot プロジェクトを作成し、データベースにつながることを確認
 5. ⬜ README に別PCでの環境構築手順を書く（NF-51）
 
@@ -106,3 +111,4 @@ Windows サービスとして登録していない（管理者権限がないた
 - 環境構築に着手（PC: PC-B）。決定事項 E-1〜E-5 を記録
 - PostgreSQL 16 で専用のデータベースとアプリ用ユーザー `equipment_lending` を作成。接続情報はユーザー環境変数に保存
 - JDK 25（Temurin 25.0.5.1）の zip を公式チェックサムと照合し、`dev\tools\jdk25` に展開
+- Git 管理を開始し最初のコミット。GitHub に公開リポジトリを作成。公開に備え、progress.md のコンピューター名を「PC-A／PC-B」に置き換え、コミットのメールを noreply アドレスにした
