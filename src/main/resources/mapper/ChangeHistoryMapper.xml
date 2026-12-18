@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="io.github.mnishihara0429.equipmentlending.mapper.ChangeHistoryMapper">
+
+    <insert id="insert">
+        INSERT INTO change_histories (target_type, target_id, action, field_name, old_value, new_value, operator_id)
+        VALUES (#{targetType}, #{targetId}, #{action}, #{fieldName}, #{oldValue}, #{newValue}, #{operatorId})
+    </insert>
+
+</mapper>

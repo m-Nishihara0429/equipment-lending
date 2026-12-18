@@ -72,8 +72,15 @@ CREATE DATABASE equipment_lending OWNER equipment_lending ENCODING 'UTF8';
 | `EQL_DB_URL` | `jdbc:postgresql://localhost:5432/equipment_lending` |
 | `EQL_DB_USERNAME` | `equipment_lending` |
 | `EQL_DB_PASSWORD` | 手順3で決めたパスワード |
+| `EQL_INITIAL_ADMIN1_EMAIL` | 最初の管理者1のメールアドレス（例：`admin1@example.com`） |
+| `EQL_INITIAL_ADMIN1_NAME` | 最初の管理者1の氏名 |
+| `EQL_INITIAL_ADMIN1_PASSWORD` | 最初の管理者1の初期パスワード（8文字以上） |
+| `EQL_INITIAL_ADMIN2_EMAIL` / `_NAME` / `_PASSWORD` | 最初の管理者2（管理者1とは別のメールアドレス） |
 
-PowerShell で、Windows のユーザー環境変数として保存する場合：
+最初の管理者は、**管理者が1人も登録されていないときだけ** アプリの起動時に2名作られます（有効な管理者は常に2名以上必要なため）。
+初回ログイン時にパスワードの変更を求められます。管理者が登録された後は、`EQL_INITIAL_ADMIN*` の値は使われません。
+
+PowerShell で、Windows のユーザー環境変数として保存する場合（`EQL_INITIAL_ADMIN*` も同じ書き方）：
 
 ```powershell
 [Environment]::SetEnvironmentVariable("EQL_DB_URL", "jdbc:postgresql://localhost:5432/equipment_lending", "User")
@@ -118,6 +125,7 @@ PC 全体の `JAVA_HOME` を変えたくない場合は、VS Code のワーク�
 | 症状 | 原因と対処 |
 |---|---|
 | `Could not resolve placeholder 'EQL_DB_URL'` | 環境変数が読み込まれていない。手順4の後、エディタ・ターミナルをすべて閉じて開き直す |
+| `最初の管理者2名を作成しようとしましたが、設定に問題があります` | `EQL_INITIAL_ADMIN*` が未設定または条件を満たしていない。メッセージに出ている環境変数を設定する |
 | `Connection to localhost:5432 refused` | PostgreSQL が起動していない。サービス、または `pg_ctl start` で起動する |
 | `password authentication failed` | `EQL_DB_PASSWORD` と手順3で設定したパスワードが一致していない |
 | `release version 25 not supported` | JDK 25 以外で実行されている。`java -version` と `JAVA_HOME` を確認する |

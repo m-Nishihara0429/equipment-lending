@@ -1,0 +1,19 @@
+package io.github.mnishihara0429.equipmentlending.mapper;
+
+import io.github.mnishihara0429.equipmentlending.domain.Role;
+import io.github.mnishihara0429.equipmentlending.domain.User;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/**
+ * users テーブルへのアクセス。SQL は resources/mapper/UserMapper.xml に書く。
+ */
+@Mapper
+public interface UserMapper {
+
+    /** 指定した権限のユーザー数（無効のユーザーも含む） */
+    long countByRole(@Param("role") Role role);
+
+    /** ユーザーを登録する。採番された id は user.id に設定される */
+    void insert(User user);
+}
